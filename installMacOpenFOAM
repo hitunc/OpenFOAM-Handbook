@@ -1,0 +1,113 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# installMacOpenFOAM -- part of openFOAM-handbook
+#
+# What it does
+#     Creates a reusable OpenFOAM v2512 container on macOS from the official
+#     OpenCFD image <https://hub.docker.com/u/opencfd>. Run this once; use
+#     ./startMacOpenFOAM for every session afterwards.
+#
+#     Steps taken:
+#       1. Verify Docker is installed and the daemon is responding.
+#       2. Download opencfd/openfoam-default:2512 unless it is already local.
+#       3. Create the container 'of_v2512', detached but with a TTY held open
+#          so it can be re-attached later.
+#
+# How the container is wired
+#     Your macOS uid/gid are passed to the container, so every file OpenFOAM
+#     writes belongs to you and stays editable from Finder. The image maps
+#     that uid to a user named 'openfoam' whose home is /home/openfoam; the
+#     directory you choose is mounted there, which is also what makes the
+#     home directory writable.
+#
+#     The chosen directory is visible from both sides at once. Nothing is
+#     copied: a case written on macOS is instantly there in the container, and
+#     solver output appears on macOS as it is produced.
+#
+# Usage
+#     ./installMacOpenFOAM [DIRECTORY]
+#
+#     DIRECTORY is the macOS folder to share with the container; it becomes
+#     the container's home directory. Defaults to $HOME.
+#
+#       ./installMacOpenFOAM              # share the whole home directory
+#       ./installMacOpenFOAM ~/Desktop    # share only the Desktop
+#
+# Good to know
+#     - Docker Desktop must be running.
+#     - The container has no GUI. Install ParaView on macOS and open the case
+#       files directly; they live on your Mac.
+#     - Root is unavailable, so to add packages inside the container:
+#           su - sudofoam        (password: foam)
+#           sudo apt-get update
+#
+#------------------------------------------------------------------------------
+
+imageName="opencfd/openfoam-default:2512"
+containerName="of_v2512"
+
+shareDir="${1:-$HOME}"
+uid="$(id -u)"
+gid="$(id -g)"
+
+# ---- checks ------------------------------------------------------------------
+
+if ! command -v docker > /dev/null 2>&1
+then
+    echo "ERROR: docker was not found."
+    echo "Install Docker Desktop: https://www.docker.com/products/docker-desktop/"
+    exit 1
+fi
+
+if ! docker info > /dev/null 2>&1
+then
+    echo "ERROR: the Docker daemon is not responding."
+    echo "Start Docker Desktop and wait until it reports 'running', then retry."
+    exit 1
+fi
+
+if [ ! -d "${shareDir}" ]
+then
+    echo "ERROR: no such directory: ${shareDir}"
+    exit 1
+fi
+
+if docker container inspect "${containerName}" > /dev/null 2>&1
+then
+    echo "Container ${containerName} already exists -- nothing to do."
+    echo "Enter it with:      ./startMacOpenFOAM"
+    echo "Rebuild it with:    docker rm -f ${containerName} && ./installMacOpenFOAM"
+    exit 0
+fi
+
+# ---- image -------------------------------------------------------------------
+
+if docker image inspect "${imageName}" > /dev/null 2>&1
+then
+    echo "Image ${imageName} is already available locally."
+else
+    echo "Downloading ${imageName} (roughly 500 MB, one time only) ..."
+    docker pull "${imageName}" || exit 1
+fi
+
+# ---- container ---------------------------------------------------------------
+
+echo "Creating container ${containerName} ..."
+
+#   -it -d   detached, but keep stdin and a TTY so the shell survives and
+#            'docker attach' works later
+#   --user   run as the macOS user rather than root, to keep file ownership sane
+#   -v       share the chosen directory as the container home directory
+docker run -it -d --name "${containerName}"                 \
+    --user="${uid}":"${gid}"                                \
+    --workdir="/home/openfoam"                              \
+    -v "${shareDir}":/home/openfoam                         \
+    "${imageName}" || exit 1
+
+echo
+echo "Done."
+echo "  container   ${containerName}"
+echo "  image       ${imageName}"
+echo "  shared      ${shareDir}  <-->  /home/openfoam"
+echo
+echo "Enter it with:  ./startMacOpenFOAM"

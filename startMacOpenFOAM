@@ -1,0 +1,56 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# startMacOpenFOAM -- part of openFOAM-handbook
+#
+# What it does
+#     Opens a shell in the OpenFOAM v2512 container created by
+#     ./installMacOpenFOAM. Starts the container if it is stopped, then
+#     attaches to the shell that is already waiting inside it.
+#
+#     The OpenFOAM environment is loaded by the image itself, so solvers and
+#     utilities are on the PATH the moment the prompt appears -- there is no
+#     bashrc to source.
+#
+# Usage
+#     ./startMacOpenFOAM
+#
+# Inside the container
+#     The prompt is deliberately two lines: the first shows the OpenFOAM
+#     release and the current directory, the second is where you type.
+#
+#         docker-openfoam2512:~/
+#         openfoam$
+#
+#     Your shared macOS folder is the home directory, so 'cd ~' puts you where
+#     your cases are. Tutorials to copy from are under $FOAM_TUTORIALS.
+#
+#     exit            leave and stop the container
+#     Ctrl-p Ctrl-q   leave it running in the background
+#
+#     Anything left running keeps running after you detach, which is the point:
+#     start a long solver, detach, come back to it later.
+#
+#     To add packages (root is not available to you directly):
+#         su - sudofoam        (password: foam)
+#         sudo apt-get update
+#
+#------------------------------------------------------------------------------
+
+containerName="of_v2512"
+
+if ! docker info > /dev/null 2>&1
+then
+    echo "ERROR: the Docker daemon is not responding."
+    echo "Start Docker Desktop and wait until it reports 'running', then retry."
+    exit 1
+fi
+
+if ! docker container inspect "${containerName}" > /dev/null 2>&1
+then
+    echo "ERROR: container ${containerName} does not exist."
+    echo "Create it first with:  ./installMacOpenFOAM"
+    exit 1
+fi
+
+docker start "${containerName}" > /dev/null || exit 1
+docker attach "${containerName}"
