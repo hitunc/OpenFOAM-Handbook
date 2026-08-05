@@ -262,17 +262,13 @@ The lines that matter:
 
 ### Springs, dampers and constraints
 
-With `sixDoFRigidBodyMotion` you can attach the body to the world. `restraints`:
-
-`linearSpring`, `linearDamper`, `linearSpringDamper`, `sphericalAngularSpring`,
-`sphericalAngularDamper`, `linearAxialAngularSpring`, `tabulatedAxialAngularSpring`,
-`softWall`.
-
-`constraints` (lock degrees of freedom): `point`, `line`, `plane`, `axis`,
-`orientation`.
-
+With `sixDoFRigidBodyMotion` you can attach the body to the world with **restraints**
+(springs, dampers, prescribed forces) and lock degrees of freedom with **constraints**.
 A moored buoy, a wave-energy converter, a spring-mounted cylinder in vortex-induced
 vibration — all of them are a body plus the right restraint.
+
+Full dictionary syntax, every type and its coefficients, and worked examples:
+**[Springs, Dampers and Constraints](springs.md)**.
 
 Examples: `multiphase/interFoam/RAS/floatingObject`,
 `multiphase/interFoam/RAS/DTCHullMoving`,
