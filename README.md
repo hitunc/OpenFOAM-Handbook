@@ -1,21 +1,19 @@
 # OpenFOAM Handbook
 
-Notes and helper scripts for running OpenFOAM **v2512** on macOS.
+I'm learning OpenFOAM, and I want to get good enough at it to produce results worth
+showing. So I'm writing down what I learn along the way and sharing it here.
 
-It is 2026, after all — we recommend Docker over a native build.
+Most of it starts as a question I got stuck on:
+
+- What does this file do?
+- What does this keyword mean?
+- How do I run this case?
+- Why is this setting here, and what happens if I change it?
+
+The notes stay practical and short — enough to unblock you, not a second manual.
 
 ## Documentation
 
 - [Installation](docs/installation.md) — Docker setup for macOS, and the two helper scripts
-- [Environment Variable](docs/environment.md/) — `$FOAM_*` and `$WM_*` variables inside the container
-- [Case Structure](docs/case-structure.md/) — what the files in any OpenFOAM case mean
-
-## Scripts
-
-```
-v2512/
-├── installMacOpenFOAM      # create the of_v2512 container (run once)
-└── startMacOpenFOAM        # start & attach to it (every session)
-```
-
-Verified on macOS (Apple Silicon) with `opencfd/openfoam-default:2512`.
+- [Environment Variables](docs/environment.md) — `$FOAM_*` and `$WM_*` inside the container
+- [Case Structure](docs/case-structure.md) — what the files in any OpenFOAM case mean
