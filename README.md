@@ -17,3 +17,4 @@ The notes stay practical and short — enough to unblock you, not a second manua
 - [Installation](docs/installation.md) — Docker setup for macOS, and the two helper scripts
 - [Environment Variables](docs/environment.md) — `$FOAM_*` and `$WM_*` inside the container
 - [Case Structure](docs/case-structure.md) — what the files in any OpenFOAM case mean
+- [Objects in the Flow](docs/objects-in-flow.md) — putting a body in the fluid, still or moving
